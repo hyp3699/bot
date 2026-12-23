@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use crate::i18n::Lang;
 
-const DEFAULT_ATTRIBUTION_TEXT: &str = "📥 Downloaded via @media_dlx_bot";
+const DEFAULT_ATTRIBUTION_TEXT: &str = "📥 Downloaded via bot";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Transcode {
@@ -208,8 +208,8 @@ impl Config {
         let upload_limit_mb: u64 = if local_api { 2000 } else { 50 };
         let max_file_mb = env.num("MAX_FILE_SIZE_MB", upload_limit_mb)?.clamp(1, upload_limit_mb);
 
-        // This fork never re-encodes by default: download, then upload as-is.
-        // Set TRANSCODE=auto to restore upstream's short-clip conversion.
+        // Never re-encode by default: download, then upload as-is.
+        // Set TRANSCODE=auto to convert short clips that would not play inline.
         let transcode = match env.get("TRANSCODE").unwrap_or_default().to_ascii_lowercase().as_str() {
             "auto" | "on" | "true" => Transcode::Auto,
             _ => Transcode::Never,
@@ -285,7 +285,7 @@ impl Config {
             download_timeout: env.num("DOWNLOAD_TIMEOUT", 1800u64)?.max(30),
             max_file_bytes: max_file_mb * 1_048_576,
             max_duration: env.num("MAX_DURATION_MIN", 180u64)? * 60,
-            // Hard cap for this fork: 1080p and below only, never 2K/4K,
+            // Hard cap: 1080p and below only, never 2K/4K,
             // even if MAX_HEIGHT is set higher by mistake.
             max_height: env.num("MAX_HEIGHT", 1080u32)?.clamp(144, 1080),
             min_free_mb: env.num("MIN_FREE_DISK_MB", 300u64)?,
@@ -397,8 +397,8 @@ mod tests {
         let env = Env::from_pairs(&[("BOT_TOKEN", "1:abc"), ("SUPPORT_URL", "  ")]);
         assert_eq!(Config::from_env(&env).unwrap().support_url, None);
 
-        let env = Env::from_pairs(&[("BOT_TOKEN", "1:abc"), ("SUPPORT_URL", "https://t.me/botworks_support")]);
-        assert_eq!(Config::from_env(&env).unwrap().support_url.as_deref(), Some("https://t.me/botworks_support"));
+        let env = Env::from_pairs(&[("BOT_TOKEN", "1:abc"), ("SUPPORT_URL", "https://t.me/example_support")]);
+        assert_eq!(Config::from_env(&env).unwrap().support_url.as_deref(), Some("https://t.me/example_support"));
     }
 
     #[test]
@@ -436,7 +436,7 @@ mod tests {
     }
 
     #[test]
-    fn fork_defaults_no_transcode_1080p_cap_and_channel_target() {
+    fn defaults_no_transcode_1080p_cap_and_channel_target() {
         let cfg = Config::from_env(&Env::from_pairs(&[("BOT_TOKEN", "1:abc")])).unwrap();
         assert_eq!(cfg.transcode, Transcode::Never);
         assert_eq!(cfg.max_height, 1080);

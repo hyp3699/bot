@@ -3,33 +3,25 @@
 [![CI](https://github.com/hyp3699/bot/actions/workflows/ci.yml/badge.svg)](https://github.com/hyp3699/bot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**🌐 [Website & overview](https://antlis.is-a.dev/tg-media-bot/)**
-
-[**English**](README.md) · [Русский](docs/README.ru.md) · [Українська](docs/README.uk.md) · [Español](docs/README.es.md)
-
-![Demo](assets/demo.gif)
-
 A fast, lightweight and reliable self-hosted Telegram bot written in **Rust** that downloads video and audio from social networks and video hosting sites, also accepts Telegram attachments forwarded or sent directly to it, and sends the result straight back into the chat.
 
 The bot is built for maximum performance and minimal resource use: it idles at around **4.5 MB RAM**, strictly supervises child processes, protects the server from overload and OOM, and supports sending files up to **2 GB per message** — larger media is split into parts automatically.
 
 ---
 
-## This fork (hyp3699)
+## Channel upload mode
 
-Forked from [antlis/tg-media-bot](https://github.com/antlis/tg-media-bot) and trimmed to one job: **send the bot a link in private chat, the video is downloaded and uploaded straight to your own channel — no transcoding, nothing above 1080p.**
+Built for one job: **send the bot a link in private chat, the video is downloaded and uploaded straight to your own channel — no transcoding, nothing above 1080p.**
 
 - **`TARGET_CHANNEL_ID`** — finished media goes to this channel/group instead of the chat the link came from; progress, errors and a short "✅ 已上传到频道" receipt stay in your private chat. The bot must be a channel admin with permission to post. Don't know the id? Start with it empty and forward any channel post to the bot — it replies with the id. `/id` shows your user id and the current target.
-- **No transcoding by default** (`TRANSCODE=never`) — download, then upload as-is. Merging separate audio/video streams and splitting oversized files are stream-copy only, and downloads prefer H.264 MP4 so videos play inline in the channel. Set `TRANSCODE=auto` for upstream's short-clip conversion.
+- **No transcoding by default** (`TRANSCODE=never`) — download, then upload as-is. Merging separate audio/video streams and splitting oversized files are stream-copy only, and downloads prefer H.264 MP4 so videos play inline in the channel. Set `TRANSCODE=auto` to convert short clips that would not play inline.
 - **1080p hard cap** — `MAX_HEIGHT` is clamped to at most 1080, so 2K/4K are never downloaded even if configured higher.
-
-Everything below is upstream's documentation; where it mentions 2K or sending results back into the chat, the fork defaults above win.
 
 ## Features
 
 - ⚡ **High speed, low memory** — Rust core with an async runtime. The bot stays stable even on the cheapest VPS plans.
 - 📦 **Files up to 2 GB per message** — a bundled local Telegram Bot API server bypasses the standard 50 MB limit; larger videos and audio are split into parts and sent as separate messages.
-- 🎯 **Quality picker** — interactive buttons for links (max, 1080p, 720p, 480p, 360p, or audio-only; this fork never goes above 1080p) and forwarded video/audio (best quality or audio-only). Forwarded photos download immediately. Pin a default for links with `/quality`.
+- 🎯 **Quality picker** — interactive buttons for links (max, 1080p, 720p, 480p, 360p, or audio-only; never above 1080p) and forwarded video/audio (best quality or audio-only). Forwarded photos download immediately. Pin a default for links with `/quality`.
 - 📎 **Direct Telegram forwarding & replies** — in private chats, send or forward a photo, video, audio file, voice message or document straight to the bot and it downloads automatically. In groups, reply to the media message while mentioning the bot (or address the bot) to download it. You can also reply to an existing media message with an `@` mention to grab its attachment. No link is needed; generic/opaque attachment names are omitted from captions.
 - 🚀 **Smart cache (instant delivery)** — previously downloaded media is resent instantly by `file_id`, with no re-download. Links are normalized (YouTube Shorts, X/Twitter posts, …) so duplicates are detected before a download even starts.
 - 🧹 **Clean chat** — service messages ("Downloading…"), the quality menu and the original link message are deleted after a successful upload; the source link and title stay in the file caption.
@@ -106,7 +98,7 @@ Any server running Linux (Ubuntu / Debian) is fine.
 <summary><b>Build locally from source (Docker)</b></summary>
 
 ```bash
-git clone https://github.com/antlis/tg-media-bot.git
+git clone https://github.com/hyp3699/bot.git
 cd tg-media-bot
 cp .env.example .env
 nano .env
@@ -133,7 +125,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now tg-media-bot
 <summary><b>Install with Nix</b></summary>
 
 ```bash
-nix run github:antlis/tg-media-bot        # BOT_TOKEN etc. come from the environment
+nix run github:hyp3699/bot        # BOT_TOKEN etc. come from the environment
 nix develop                              # dev shell: cargo + yt-dlp + ffmpeg + deno
 devenv shell                             # same, via the devenv CLI
 devenv tasks run cargo:fmt               # format; also cargo:lint / cargo:test
@@ -182,7 +174,7 @@ sudo systemctl restart tg-media-bot
 
 **Nix:**
 ```bash
-nix run github:antlis/tg-media-bot   # flakes pin nixpkgs; `nix flake update` bumps them
+nix run github:hyp3699/bot   # flakes pin nixpkgs; `nix flake update` bumps them
 ```
 
 </details>
@@ -248,7 +240,7 @@ Detailed comments for every option live in [.env.example](.env.example).
 | `CHILD_NICE` | `10` | `yt-dlp`/`ffmpeg` process priority (0 — normal, 19 — lowest) |
 | `BLOCK_PRIVATE_URLS` | `true` | Block links to private networks and `localhost` |
 | `ATTRIBUTION_ENABLED` | `false` | Append a promo line beneath delivered media captions, including cached media (hidden in minimal mode) |
-| `ATTRIBUTION_TEXT` | `📥 Downloaded via @media_dlx_bot` | Text appended when attribution is enabled |
+| `ATTRIBUTION_TEXT` | `📥 Downloaded via bot` | Text appended when attribution is enabled |
 | `SUPPORT_URL` | — | Optional support community URL; enables `/support` and the support button in `/start` |
 | `METRICS_ENABLED` | `false` | Expose Prometheus metrics at `METRICS_ADDR/metrics` and `/healthz` |
 | `METRICS_ADDR` | `127.0.0.1:9091` | Listen address for the metrics HTTP endpoint (keep on loopback unless Prometheus is remote) |

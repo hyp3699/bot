@@ -1730,10 +1730,10 @@ mod tests {
         assert!(visible.chars().count() <= CAPTION_MAX);
         assert!(c.ends_with("<code>https://x.com/v</code>"));
 
-        let promo = "📥 Downloaded via @media_dlx_bot";
+        let promo = "📥 Downloaded via bot";
         assert_eq!(
             build_caption("A & B", "https://x.com/?a=1&b=2", Some(promo)),
-            "A &amp; B\n\n<code>https://x.com/?a=1&amp;b=2</code>\n\n📥 Downloaded via @media_dlx_bot"
+            "A &amp; B\n\n<code>https://x.com/?a=1&amp;b=2</code>\n\n📥 Downloaded via bot"
         );
         assert_eq!(build_caption("Telegram media", "", Some(promo)), promo);
         assert_eq!(build_caption("Song & Dance", "", Some("Promo & co")), "Song &amp; Dance\n\nPromo &amp; co");

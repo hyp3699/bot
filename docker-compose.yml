@@ -12,7 +12,7 @@
 
 services:
   telegram-bot-api:
-    # Patched upstream build: the stock image cannot route TDLib's own
+    # Patched build: the stock image cannot route TDLib's own
     # connection to Telegram through a proxy.
     image: ghcr.io/avbor/docker-telegram-bot-api:latest
     environment:
@@ -87,7 +87,7 @@ services:
       LOCAL_API_SHARED_FILES: "true"
       COOKIES_FILE: /cookies/cookies.txt
       PLUGIN_DIR: /plugins
-      # Fork defaults: upload finished media to the target channel, never
+      # Defaults: upload finished media to the target channel, never
       # transcode, and never download above 1080p.
       TARGET_CHANNEL_ID: ${TARGET_CHANNEL_ID:-}
       TRANSCODE: ${TRANSCODE:-never}

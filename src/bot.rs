@@ -1205,15 +1205,15 @@ mod tests {
         assert!(!plain.to_string().contains("url"));
         assert!(plain.to_string().contains("l:en"));
 
-        let kb = start_keyboard(t, Some("https://t.me/botworks_support"));
+        let kb = start_keyboard(t, Some("https://t.me/example_support"));
         let rows = kb["inline_keyboard"].as_array().unwrap();
         let last = rows.last().unwrap().as_array().unwrap();
         assert_eq!(last[0]["text"], t.btn_support);
-        assert_eq!(last[0]["url"], "https://t.me/botworks_support");
+        assert_eq!(last[0]["url"], "https://t.me/example_support");
         assert!(kb.to_string().contains("l:en"));
 
-        let support = support_keyboard(t, "https://t.me/botworks_support");
-        assert_eq!(support["inline_keyboard"][0][0]["url"], "https://t.me/botworks_support");
+        let support = support_keyboard(t, "https://t.me/example_support");
+        assert_eq!(support["inline_keyboard"][0][0]["url"], "https://t.me/example_support");
     }
 
     #[tokio::test]
